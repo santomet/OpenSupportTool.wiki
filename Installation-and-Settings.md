@@ -29,3 +29,39 @@ Now we can play with the API. There are two files you need to customize. `helper
 * `SSH_PORT` is the same port you set to sish :)
 * `SSH_SERVER_PUBLIC_FINGERPRINT` is a fingerprint of your SSH server - get it with `ssh-keyscan localhost -p [PORT]`, ideally use the `ssh-ed25519` one
 * `SSH_SERVER_USERNAME` If you use sish, there is no need for that. If you use classic sshd, you have to specify the user in which the `authorized_keys` is located.
+
+## database.py
+If SQLite is enough for you, you do not need to touch the settings. If, however, you need to set up a multi-server service, you also need to set up a different type of database that will be common for all the instances. There are commented examples that should make your life easier
+
+## Running
+Of course, now you need to choose the way to run the API (and also the sish) in good manners. There are many possibilities - creating a systemd service might be among them. Also, look at the [Uvicorn deployment page](https://www.uvicorn.org/deployment/) for additional tips: Using a process manager, nginx and hiding behind CDN. Remember that we are running this "programmatically" as they say :)
+
+### Using tmux
+There is another way, although absolutely not recommended, I like to use it for testing. With `tmux`, I can have the console access, full control over the process, stdout/stderr and the setup is strikingly fast. It works with the pair of scripts. I call one `runscript` and the second one `run`. I believe you will use this even for other purposes.
+
+runscript:
+```
+#!/bin/bash
+# note that we are getting the current directory so we can use relative path in our run command
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
+cd $DIR
+
+while true
+do
+COMMAND HERE
+done
+```
+
+run:
+```
+#!/bin/bash
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
+tmux new -d -s "NAME_OF_YOUR_SERVICE" $DIR/runscript
+
+```
+
+Now, if you run `run` script, the desired command will be running in a newly created `tmux` instance from when you can control it. If it crashes, it runs again.
+
+To access this session, you just type `tmux attach` and after `CTRL+B`, then pressing `S` you will see all of the sessions created in tmux. When you attach to the one created with our scripts, you can stop it by rapidly pressing `CTRL+C` which suspends the process and subsequently the loop in `runscript`.
+
+This way you can even create a poor's man service by just appending it in your crontab as `@reboot /path/to/run`. **But please, really, do not use that for production.**
