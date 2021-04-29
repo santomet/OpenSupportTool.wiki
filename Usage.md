@@ -42,11 +42,29 @@ The script should be run from the main sudoer account and does the following:
 * Creates a systemd service for the agent and enables it
 * Downloads `x11vnc` server and enables another systemd service for it. The VNC can be then accessed without a password from the localhost on port 5900.
 * Disables ssh access to the current sudoer from the localhost (including 172.0.0.1 and ::1)
-> Wait there a second, WTF?! You allow VNC from localhost but disallow ssh from localhost? Why? Well, first of all, You need to remember that when creating a reverse tunnel, any incoming connection through that tunnel is recognized as from localhost. **So any time you open up the tunnel, anyone from anywhere can access it just like from the localhost.** Now there is a very questionable practice that support personnel uses: A common password for a fairly large group of machines. That is understandable as their interventions are of a time-critical manner and it saves a considerable amount of nerves, especially if you are on-premises. Therefore, we can block i.e. a malicious ex-employee from accessing the sudoer account directly by trying the known port range. Although it should be discouraged, the aim of this API is not to introduce additional security issues. _To see how the consequent SSH access should look like, read it below._ **At the same time, securing the VNC this way (allowed only from localhost) is your best bet.** Yes, but if somebody creates a direct tunnel to the 5900 port, also anybody can access it from the outside **and they do not even need to know any password**. This is solved easily by **not doing that**. I know it is hard so the example client won't even let you open that particular port. It actually encourages you to create an SSH connection with local port forwarding for the VNC already in place and also a SOCKS forwarding so that you can access internal HTTP services securely from your browser. 
+> Wait there a second, WTF?! You allow VNC from localhost but disallow ssh from localhost? Why? Well, first of all, You need to remember that when creating a reverse tunnel, any incoming connection through that tunnel is recognized as from localhost. **So any time you open up the tunnel, anyone from anywhere can access it just like from the localhost.** Now there is a very questionable practice that support personnel uses: A common password for a fairly large group of machines. That is understandable as their interventions are of a time-critical manner and it saves a considerable amount of nerves, especially if you are on-premises (which we won't block this way). Therefore, we can block i.e. a malicious ex-employee from accessing the sudoer account directly by trying the known port range. Although it should be discouraged, the aim of this API is not to introduce additional security issues. _To see how the consequent SSH access should look like, read it below._ **At the same time, securing the VNC this way (allowed only from localhost) is your best bet.** Yes, but if somebody creates a direct tunnel to the 5900 port, also anybody can access it from the outside **and they do not even need to know any password**. This is solved easily by **not doing that**. I know it is hard so the example client won't even let you open that particular port. It actually encourages you to create an SSH connection with local port forwarding for the VNC already in place and also a SOCKS forwarding so that you can access internal HTTP services securely from your browser. 
 
 # How the tunnels work
-The agent regularly sends a query to the API asking if there are any tunnels and sending its current stats. If a request for the tunnel is created on a server by an authorized user, the API randomly selects from available ports, 
+The agent regularly sends a query to the API asking if there are any tunnels and sending its current stats. If a request for the tunnel is created on a server by an authorized user, the API:
+* Randomly selects from the available ports
+* Generates a disposable RSA key pair
+  * the public key goes to the authorized_keys file with the setting that restricts forwarding to only that selected port and a UTC timestamp of expiration so that the key can be cleared afterward by our cleaning lady.
+* Creates a database entry with all the information so that every server can see the request
 
+All the data (including the disposable RSA private key, host, and port of the SSH server bound to the original API server) are then sent as a tunnel request to the agent as a reply to his next query.
 
+The agent now knows exactly to which host he should connect, which port to forward, what key to use, and after what time it has to close it. After the connection is successful, it sends that information back to the API.
 
-Now look ad the `/tunnels/request_tunnel`. When a user is requesting the tunnel, he sends which port he wishes to forward, for how long the port tunnel can be opened, and also his public key. 
+## How should the tunnel
+For your in-general, in-home use... As you wish. But for the support use-case there is only one correct way: **You should always forward only the ssh port. Anything else you can do from there.**
+
+Now look at the `/tunnels/request_tunnel`. When a user is requesting the tunnel, he sends which port he wishes to forward, for how long the port tunnel can be opened, **and also his public key**. This public key is then temporarily stored on the agent in his `authorized_keys` file and the user who requested the tunnel can connect there. 
+
+> Remember when we created a new user in the script and generated the random password? And restricted the sudoer access from localhost? Well now if there are no other users, the only way to connect from localhost (which is how the machine perceives incoming connections from a tunnel) is to use the user's keypair :)
+
+The example client encourages the user to connect this way: 
+```
+ssh ost-agent@host -p PORT -L 5950:localhost:5900 -D 9050`
+```
+This at the same time opens the console (where the user can always go `su [sudoer]` with his beloved password), opens the - **now secure** - tunnel to VNC on local port 5950 and another **secure** SOCKS port he can use in his Firefox as a poor man's VPN.
+
