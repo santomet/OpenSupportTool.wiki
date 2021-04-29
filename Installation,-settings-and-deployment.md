@@ -36,7 +36,7 @@ If SQLite is enough for you, you do not need to touch the settings. If, however,
 ## Running
 Of course, now you need to choose the way to run the API (and also the sish) in good manners. There are many possibilities - creating a systemd service might be among them. Also, look at the [Uvicorn deployment page](https://www.uvicorn.org/deployment/) for additional tips: Using a process manager, nginx and hiding behind CDN. Remember that we are running this "programmatically" as they say :)
 
-### Using tmux
+### Using tmux (only for testing)
 There is another way, although absolutely not recommended, I like to use it for testing. With `tmux`, I can have the console access, full control over the process, stdout/stderr and the setup is strikingly fast. It works with the pair of scripts. I call one `runscript` and the second one `run`. I believe you will use this even for other purposes.
 
 runscript:
