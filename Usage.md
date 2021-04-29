@@ -55,7 +55,7 @@ All the data (including the disposable RSA private key, host, and port of the SS
 
 The agent now knows exactly to which host he should connect, which port to forward, what key to use, and after what time it has to close it. After the connection is successful, it sends that information back to the API.
 
-## How should the tunnel
+## How should the tunnel be used
 For your in-general, in-home use... As you wish. But for the support use-case there is only one correct way: **You should always forward only the ssh port. Anything else you can do from there.**
 
 Now look at the `/tunnels/request_tunnel`. When a user is requesting the tunnel, he sends which port he wishes to forward, for how long the port tunnel can be opened, **and also his public key**. This public key is then temporarily stored on the agent in his `authorized_keys` file and the user who requested the tunnel can connect there. 
@@ -66,5 +66,7 @@ The example client encourages the user to connect this way:
 ```
 ssh ost-agent@host -p PORT -L 5950:localhost:5900 -D 9050`
 ```
-This at the same time opens the console (where the user can always go `su [sudoer]` with his beloved password), opens the - **now secure** - tunnel to VNC on local port 5950 and another **secure** SOCKS port he can use in his Firefox as a poor man's VPN.
+This at the same time opens the console (where the user can always go `su [sudoer]` with his beloved password), opens the - **now secure** - tunnel to VNC on local port 5950, and another **secure** SOCKS port he can use in his Firefox as a poor man's VPN.
 
+## What are the "tunnel types"?
+Originally I have planned to also make an alternative to SSH tunnels: by abusing the ICE (WebRTC) protocol. However, when I started playing around with ICE, [this happened](https://is.muni.cz/blog/cvt_fi/net-outage-20210412) on my faculty. Even though the problem was in the probes on our routers, it opened a whole range of new concerns and persuaded me not to continue right now. But I will pursue the goal in the future. AnyDesk has it, we can too!
