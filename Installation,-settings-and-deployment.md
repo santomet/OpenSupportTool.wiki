@@ -45,7 +45,7 @@ Of course, now you need to choose the way to run the API (and also the sish) in 
 ### Using tmux (only for testing)
 There is another way, although absolutely not recommended for production. With `tmux`, you can run multiple virtual consoles at the same time and switch between them. The setup is strikingly fast. My way of doing this is with a pair of scripts: I call one `runscript` and the other one `run`. I believe you will find another uses for that :)
 
-transcript (change only the [COMMAND HERE] part):
+runscript (_change only the [COMMAND HERE] part_):
 ```
 #!/bin/bash
 # note that we are getting the current directory so we can use relative path in our run command
@@ -58,7 +58,7 @@ do
 done
 ```
 
-run (this is always the same):
+run (_this is always the same_):
 ```
 #!/bin/bash
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
