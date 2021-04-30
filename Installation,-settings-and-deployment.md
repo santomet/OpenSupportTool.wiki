@@ -14,7 +14,7 @@ This is how I run sish:
 ```
 Note that `--http-address` is intended for the HTTP forwarding but sish can not run without it. Remember your selected SSH port and `-n` which the range of ports that can be assigned to the agents. Also, note that `--use-ports-from-keys` is a function that works only with my fork.
 
-# API
+# The API
 Now we can play with the API. There are two files you need to customize. `helpers/settings.py` and `sql_orm/database.py`.
 
 ## settings.py
@@ -30,8 +30,14 @@ Now we can play with the API. There are two files you need to customize. `helper
 * `SSH_SERVER_PUBLIC_FINGERPRINT` is a fingerprint of your SSH server - get it with `ssh-keyscan localhost -p [PORT]`, ideally use the `ssh-ed25519` one
 * `SSH_SERVER_USERNAME` If you use sish, there is no need for that. If you use classic sshd, you have to specify the user in which the `authorized_keys` is located.
 
+Note that when `TEST_MODE` is `False` you have to provide the certificate and a corresponding key. **You should always use HTTPS in production as the API relies on it as a protection against MiTM attacks.** The certificate has to be from a trusted CA. If you have a standard HTTP port available from the outside, the easiest way is to use [Certbot](https://certbot.eff.org). It can be run as a standalone or integrated to nginx or Apache.
+
+> If you have limited access to ports, you will have to use DNS validation. In that case, if you find your DNS hosting in [this list](https://community.letsencrypt.org/t/dns-providers-who-easily-integrate-with-lets-encrypt-dns-validation/86438), certificate issuing can be automated. Otherwise, you will have to do the DNS validation manually.
+
+
+
 ## database.py
-If SQLite is enough for you, you do not need to touch the settings. If, however, you need to set up a multi-server service, you also need to set up a different type of database that will be common for all the instances. There are commented examples that should make your life easier
+If SQLite is enough for you, you do not need to touch the settings. If, however, you need to set up a multi-server service, you also need to set up a different type of database that will be common for all the instances. There are commented examples that should make your life easier.
 
 ## Running
 Of course, now you need to choose the way to run the API (and also the sish) in good manners. There are many possibilities - creating a systemd service might be among them. Also, look at the [Uvicorn deployment page](https://www.uvicorn.org/deployment/) for additional tips: Using a process manager, nginx and hiding behind CDN. Remember that we are running this "programmatically" as they say :)
