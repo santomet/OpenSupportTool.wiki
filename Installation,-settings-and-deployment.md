@@ -43,9 +43,9 @@ If SQLite is enough for you, you do not need to touch the settings. If, however,
 Of course, now you need to choose the way to run the API (and also the sish) in good manners. There are many possibilities - creating a systemd service might be among them. Also, look at the [Uvicorn deployment page](https://www.uvicorn.org/deployment/) for additional tips: Using a process manager, nginx and hiding behind CDN. Remember that we are running this "programmatically" as they say :)
 
 ### Using tmux (only for testing)
-There is another way, although absolutely not recommended for production. With `tmux`, you can have the console access, full control over the process, stdout/stderr and the setup is strikingly fast. It works with a pair of scripts: I call one `runscript` and the second one `run`. I believe you will find another uses for that :)
+There is another way, although absolutely not recommended for production. With `tmux`, you can run multiple virtual consoles at the same time and switch between them. The setup is strikingly fast. My way of doing this is with a pair of scripts: I call one `runscript` and the other one `run`. I believe you will find another uses for that :)
 
-runscript:
+transcript (change only the [COMMAND HERE] part):
 ```
 #!/bin/bash
 # note that we are getting the current directory so we can use relative path in our run command
@@ -54,11 +54,11 @@ cd $DIR
 
 while true
 do
-COMMAND HERE
+[COMMAND HERE]
 done
 ```
 
-run:
+run (this is always the same):
 ```
 #!/bin/bash
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
