@@ -14,3 +14,5 @@ It does **port forwarding** with these features:
 * More features on the way...
 
 Although the [example client](https://github.com/santomet/OpenSupportTool-client) is made mainly for the support personnel that can, in theory, access hundreds of machines securely, the API is much more versatile, and its development is only at the beginning. 
+
+For the reference, see the [API Reference](https://daite.dopi.ci/OST/OST_API_Reference.pdf)
